@@ -16,7 +16,7 @@ import {
   Radio,
 } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 function App() {
   const [message, setMessage] = useState("");
@@ -45,9 +45,14 @@ function App() {
         setError("Some platforms failed to publish your post.");
       }
     } catch (err) {
+      const detail = err.response?.data?.detail;
+      // FastAPI validation errors arrive as an array of objects, so never render them raw
       setError(
-        err.response?.data?.detail ||
-        "Unable to connect to the backend. Check whether FastAPI is running."
+        typeof detail === "string"
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map((d) => d.msg).join(", ")
+            : "Unable to connect to the backend. Check whether FastAPI is running."
       );
     } finally {
       setLoading(false);

@@ -12,3 +12,5 @@ frontend/dist/
 
 # IDE
 .vscode/
+# Tests
+.pytest_cache/
